@@ -123,7 +123,7 @@
       <strong>لفّ جوالك بالعرض لتجربة أوسع</strong>
       <span>لو ما لفّت الشاشة، افتح قفل الدوران من مركز التحكم.</span>
     </div>
-    <button class="start-btn" id="startBtn" type="button">ابدأ اللعب</button>
+    <button class=<button class="btn-dark" id="musicBtn" type="button">موسيقى: تشغيل</button>"start-btn" id="startBtn" type="button">ابدأ اللعب</button>
   </section>
 
   <main id="game">
@@ -159,7 +159,21 @@
     </section>
   </main>
 
-  <script>
+  <script><const bgMusic = document.getElementById('bgMusic');
+const musicBtn = document.getElementById('musicBtn');
+
+function toggleMusic() {
+  if (!bgMusic) return;
+  if (bgMusic.paused) {
+    bgMusic.play().catch(() => {});
+    if (musicBtn) musicBtn.textContent = 'موسيقى: إيقاف';
+  } else {
+    bgMusic.pause();
+    if (musicBtn) musicBtn.textContent = 'موسيقى: تشغيل';
+  }
+}
+
+musicBtn?.addEventListener('click', toggleMusic);
     const questions = [
       { q: "كم يساوي ناتج 12 × 3؟", opts: ["24", "36", "48", "30"], ans: 1 },
       { q: "ما هو الكوكب الأقرب إلى الشمس؟", opts: ["المريخ", "الزهرة", "عطارد", "زحل"], ans: 2 },
@@ -180,7 +194,8 @@
       if (progress >= 100) {
         clearInterval(boot);
         statusTxt.textContent = "جاهز للتشغيل!";
-        startBtn.style.display = "inline-block";
+        startBtn.style.display = bgMusic?.play().catch(() => {});
+if (musicBtn) musicBtn.textContent = 'موسيقى: إيقاف';
       }
     }, 180);
 
