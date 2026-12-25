@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>محاكي فصل الأستاذ إبراهيم</title>
+  <style>
+    :root {
+      --dark: #0e1116;
+      --gold: #f4b400;
+      --board: #1c573b;
+      --wood: #6e4324;
+      --card: #181d25;
+      --text: #f5f7fa;
+      --ok: #1e8e3e;
+      --bad: #d93025;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; min-height: 100%; background: var(--dark); color: var(--text); }
+
+    /* شاشة البداية بأسلوب محاكي اليمن */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at top, #1b222c, var(--dark) 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      gap: 18px;
+    }
+    .logo-svg { width: 220px; height: auto; }
+    .splash-title { font-size: 2rem; font-weight: 800; margin: 0; letter-spacing: .5px; }
+    .loader-wrap {
+      width: min(340px, 85vw);
+      height: 8px;
+      background: rgba(255,255,255,.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .loader-bar {
+      width: 0%;
+      height: 100%;
+      background: var(--gold);
+      transition: width .25s ease;
+    }
+    .status-txt { color: var(--gold); font-weight: 700; font-size: .95rem; }
+    .rotate-hint {
+      border: 1px solid rgba(244,180,0,.45);
+      background: rgba(244,180,0,.08);
+      border-radius: 14px;
+      padding: 12px 16px;
+      max-width: 340px;
+    }
+    .rotate-hint strong { display: block; color: var(--gold); margin-bottom: 4px; }
+    .rotate-hint span { font-size: .85rem; color: #cfd6e0; }
+    .start-btn {
+      display: none;
+      background: var(--gold);
+      color: #111;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 30px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* واجهة اللعبة */
+    #game { display: none; max-width: 860px; margin: 0 auto; padding: 14px; gap: 12px; }
+    #game.active { display: grid; }
+    .hud {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,.08);
+      font-weight: 700;
+    }
+    .board {
+      background: var(--board); border: 7px solid var(--wood); border-radius: 18px; padding: 16px;
+      box-shadow: 0 12px 28px rgba(0,0,0,.35);
+    }
+    .teacher { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+    .avatar {
+      width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--gold);
+      background: #2d6a4f; display: grid; place-items: center; font-size: 2rem; flex-shrink: 0;
+    }
+    .q-text { font-size: 1.15rem; font-weight: 700; margin: 8px 0 14px; line-height: 1.6; }
+    .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .opt {
+      background: #fff; color: #111; border: 0; border-radius: 12px; padding: 12px 14px;
+      font-size: 1rem; font-weight: 700; text-align: right; cursor: pointer;
+    }
+    .opt.ok { background: var(--ok); color: #fff; }
+    .opt.bad { background: var(--bad); color: #fff; }
+    .msg { min-height: 26px; margin-top: 12px; font-weight: 700; color: #ffe58f; }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-gold { background: var(--gold); color: #111; border: 0; border-radius: 12px; padding: 11px 16px; font-weight: 800; cursor: pointer; }
+    .btn-dark { background: #262e3a; color: #fff; border: 0; border-radius: 12px; padding: 11px 16px; font-weight: 700; cursor: pointer; }
+    .students {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      background: var(--card); padding: 12px; border-radius: 14px; text-align: center; font-weight: 700;
+    }
+    .student span { display: block; font-size: 1.6rem; transition: transform .25s ease; }
+    .student.cheer span { transform: translateY(-7px) scale(1.12); }
+
+    @media (orientation: landscape) and (max-height: 520px) {
+      .opts { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <section id="splash">
+    <svg class="logo-svg" viewBox="0 0 260 90" fill="none">
+      <path d="M10 75 L72 26 L112 58 L158 18 L248 75" stroke="#f4b400" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M40 75 C95 62, 155 68, 218 52" stroke="#ffe58f" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <h1 class="splash-title">محاكي الأستاذ إبراهيم</h1>
+    <div class="loader-wrap"><div class="loader-bar" id="loaderBar"></div></div>
+    <div class="status-txt" id="statusTxt">جارٍ تجهيز الفصل...</div>
+    <div class="rotate-hint">
+      <strong>لفّ جوالك بالعرض لتجربة أوسع</strong>
+      <span>لو ما لفّت الشاشة، افتح قفل الدوران من مركز التحكم.</span>
+    </div>
+    <button class="start-btn" id="startBtn" type="button">ابدأ اللعب</button>
+  </section>
+
+  <main id="game">
+    <div class="hud">
+      <div>النقاط: <span id="score">0</span></div>
+      <div>الوقت: <span id="timer">20</span>ث</div>
+      <div>السؤال: <span id="qNum">1</span>/<span id="qTotal">4</span></div>
+      <button class="btn-dark" id="backSplashBtn" type="button">شاشة البداية</button>
+    </div>
+
+    <section class="board">
+      <div class="teacher">
+        <div class="avatar">👨‍🏫</div>
+        <div>
+          <div style="color:#ffe58f;font-weight:800;">الأستاذ إبراهيم</div>
+          <div id="teacherLine" style="font-size:.95rem;">أهلاً بالطلاب! استعدوا للتحدي.</div>
+        </div>
+      </div>
+      <div class="q-text" id="qText"></div>
+      <div class="opts" id="opts"></div>
+      <div class="msg" id="msg"></div>
+      <div class="controls">
+        <button class="btn-gold" id="nextBtn" type="button" style="display:none;">السؤال التالي</button>
+        <button class="btn-dark" id="restartBtn" type="button">إعادة البدء</button>
+      </div>
+    </section>
+
+    <section class="students">
+      <div class="student" id="st1"><span>🧑‍🎓</span>سارة</div>
+      <div class="student" id="st2"><span>👨‍🎓</span>أحمد</div>
+      <div class="student" id="st3"><span>👩‍🎓</span>ليلى</div>
+      <div class="student" id="st4"><span>🧑‍🎓</span>عمر</div>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      { q: "كم يساوي ناتج 12 × 3؟", opts: ["24", "36", "48", "30"], ans: 1 },
+      { q: "ما هو الكوكب الأقرب إلى الشمس؟", opts: ["المريخ", "الزهرة", "عطارد", "زحل"], ans: 2 },
+      { q: "ما عاصمة المملكة العربية السعودية؟", opts: ["جدة", "الرياض", "الدمام", "مكة"], ans: 1 },
+      { q: "لغز: شيء له أوراق لكنه ليس شجرة، فما هو؟", opts: ["الكتاب", "الباب", "الدفتر على الطاولة", "المرآة"], ans: 0 }
+    ];
+
+    const loaderBar = document.getElementById("loaderBar");
+    const statusTxt = document.getElementById("statusTxt");
+    const startBtn = document.getElementById("startBtn");
+    const splash = document.getElementById("splash");
+    const game = document.getElementById("game");
+
+    let progress = 0;
+    const boot = setInterval(() => {
+      progress += 20;
+      loaderBar.style.width = progress + "%";
+      if (progress >= 100) {
+        clearInterval(boot);
+        statusTxt.textContent = "جاهز للتشغيل!";
+        startBtn.style.display = "inline-block";
+      }
+    }, 180);
+
+    let idx = 0, score = 0, timeLeft = 20, timer = null, locked = false;
+    const scoreEl = document.getElementById("score");
+    const timerEl = document.getElementById("timer");
+    const qNumEl = document.getElementById("qNum");
+    const qTotalEl = document.getElementById("qTotal");
+    const qText = document.getElementById("qText");
+    const optsEl = document.getElementById("opts");
+    const msgEl = document.getElementById("msg");
+    const teacherLine = document.getElementById("teacherLine");
+    const nextBtn = document.getElementById("nextBtn");
+
+    qTotalEl.textContent = questions.length;
+
+    function cheer() {
+      document.querySelectorAll(".student").forEach(el => el.classList.add("cheer"));
+      setTimeout(() => document.querySelectorAll(".student").forEach(el => el.classList.remove("cheer")), 850);
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      timeLeft = 20;
+      timerEl.textContent = timeLeft;
+      timer = setInterval(() => {
+        timeLeft -= 1;
+        timerEl.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          locked = true;
+          optsEl.children[questions[idx].ans].classList.add("ok");
+          msgEl.textContent = "انتهى الوقت!";
+          nextBtn.style.display = "inline-block";
+        }
+      }, 1000);
+    }
+
+    function render() {
+      locked = false;
+      msgEl.textContent = "";
+      nextBtn.style.display = "none";
+      const item = questions[idx];
+      qNumEl.textContent = idx + 1;
+      qText.textContent = item.q;
+      teacherLine.textContent = "من يعرف الإجابة الصحيحة؟";
+      optsEl.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt";
+        b.textContent = opt;
+        b.onclick = () => pick(i, b);
+        optsEl.appendChild(b);
+      });
+      startTimer();
+    }
+
+    function pick(i, btn) {
+      if (locked) return;
+      locked = true;
+      clearInterval(timer);
+      const item = questions[idx];
+      if (i === item.ans) {
+        btn.classList.add("ok");
+        score += 10 + timeLeft;
+        scoreEl.textContent = score;
+        msgEl.textContent = "أحسنت! إجابة صحيحة.";
+        teacherLine.textContent = "ممتاز! صفّقوا له.";
+        cheer();
+      } else {
+        btn.classList.add("bad");
+        optsEl.children[item.ans].classList.add("ok");
+        msgEl.textContent = "إجابة غير صحيحة.";
+        teacherLine.textContent = "نركّز في السؤال القادم.";
+      }
+      nextBtn.style.display = idx < questions.length - 1 ? "inline-block" : "none";
+      if (idx === questions.length - 1) msgEl.textContent += " — مجموع نقاطك: " + score;
+    }
+
+    startBtn.onclick = () => { splash.style.display = "none"; game.classList.add("active"); render(); };
+    document.getElementById("backSplashBtn").onclick = () => { clearInterval(timer); game.classList.remove("active"); splash.style.display = "flex"; };
+    nextBtn.onclick = () => { if (idx < questions.length - 1) { idx += 1; render(); } };
+    document.getElementById("restartBtn").onclick = () => { idx = 0; score = 0; scoreEl.textContent = 0; render(); };
+  </script>
+</body>
+</html>
